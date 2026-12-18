@@ -4,7 +4,7 @@ Das Widget zeigt einen aktuellen Datenpunkt ohne Trend im Hintergrund. Ein Klick
 
 ## Installation
 
-Voraussetzungen: Node.js 22 oder neuer, vis-2 und ein installierter SQL-Adapter. In ioBroker unter **Adapter → Installation aus eigener URL** die GitHub-URL `https://github.com/maximilianlais/ioBroker_Messwert_Widget` auswählen. Danach vis-2 neu laden.
+Voraussetzungen: Node.js 22 oder neuer, vis-2 und ein installierter SQL-Adapter. In ioBroker unter **Adapter → Installation aus eigener URL** die GitHub-URL `https://github.com/maximilianlais/ioBroker.vis-2-widgets-messwert` auswählen. Danach vis-2 neu laden.
 
 Im vis-2-Editor das Widget **Messwert** hinzufügen. Datenpunkt und SQL-Instanz auswählen; die Aufzeichnung des Datenpunkts muss in dieser SQL-Instanz aktiviert sein. Die Zugriffsrechte des vis-Benutzers müssen das Lesen des Datenpunkts und des Verlaufs erlauben.
 

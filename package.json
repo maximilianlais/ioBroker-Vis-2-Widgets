@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/maximilianlais/ioBroker_Messwert_Widget"
+    "url": "https://github.com/maximilianlais/ioBroker.vis-2-widgets-messwert"
   },
   "engines": {
     "node": ">=22"
