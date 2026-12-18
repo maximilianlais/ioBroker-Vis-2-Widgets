@@ -147,6 +147,12 @@ export default class Messwert extends window.visRxWidget {
 
     renderWidgetBody(props) {
         super.renderWidgetBody(props);
+        const hasBorderStyle = ['border', 'borderWidth', 'borderStyle', 'borderColor']
+            .some(name => props.style[name] != null && props.style[name] !== '');
+        if (!hasBorderStyle) {
+            props.style.border = '1px solid #888';
+            props.style.boxSizing = 'border-box';
+        }
         const data = this.state.rxData;
         const raw = this.state.values[`${data.oid}.val`];
         const decimals = data.decimals === '' || data.decimals == null ? null : Number(data.decimals);
