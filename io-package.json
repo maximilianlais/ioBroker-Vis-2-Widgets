@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lichtschalter",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "title": "Lichtschalter für VIS 2",
     "titleLang": {
       "en": "Light switch for VIS 2",

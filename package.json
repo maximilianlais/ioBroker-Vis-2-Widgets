@@ -1,7 +1,7 @@
 {
   "name": "iobroker.lichtschalter",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Relative Lichtschalter-Widgets für ioBroker VIS 2",
   "author": "maximilianlais",
   "license": "MIT",
