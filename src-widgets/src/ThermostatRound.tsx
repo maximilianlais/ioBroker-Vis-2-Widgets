@@ -5,9 +5,8 @@ import { Add as IconPlus, Close as IconClose, Remove as IconMinus } from '@mui/i
 
 import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
+import TemperatureTrend from './TemperatureTrend';
 
-const HISTORY_ADAPTERS = ['history', 'sql', 'influxdb'];
-const LIVE_BUFFER_MAX = 500;
 const SEND_DELAY_MS = 700;
 
 type RxData = {
@@ -24,6 +23,10 @@ type RxData = {
     'color-target': string;
     'font-size-actual': number;
     'color-actual': string;
+    thermostatTitle: string;
+    titleSize: number;
+    titleAlign: 'left' | 'center' | 'right';
+    titlePosition: 'top' | 'bottom';
     popupWidth: number;
     popupHeight: number;
     longPressMs: number;
@@ -35,10 +38,7 @@ interface ThermostatState extends VisRxWidgetState {
     showControl: boolean;
     showTrend: boolean;
     pending: number | null;
-    trend: { ts: number; val: number }[] | null;
 }
-
-type Point = { ts: number; val: number };
 
 const isSet = (oid?: string): boolean => !!oid && oid !== 'nothing_selected';
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
@@ -58,17 +58,16 @@ function arcPath(fromFraction: number, toFraction: number): string {
 }
 
 export default class ThermostatRound extends (window.visRxWidget as typeof VisRxWidget)<RxData, ThermostatState> {
+    private static readonly translate = (key: string): string => ThermostatRound.t(key);
     private pressTimer: ReturnType<typeof setTimeout> | undefined;
     private longPressed = false;
     private sendTimer: ReturnType<typeof setTimeout> | undefined;
-    private live: Point[] = [];
-    private lastLive: number | undefined;
     private dragging = false;
     private gaugeRef: React.RefObject<SVGSVGElement | null> = React.createRef();
 
     constructor(props: VisRxWidgetProps) {
         super(props);
-        this.state = { ...this.state, showControl: false, showTrend: false, pending: null, trend: null };
+        this.state = { ...this.state, showControl: false, showTrend: false, pending: null };
     }
 
     static getI18nPrefix(): string {
@@ -109,6 +108,17 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     name: 'widget',
                     label: 'Widget text',
                     fields: [
+                        { name: 'thermostatTitle', label: 'widget_title', type: 'text', noButton: true },
+                        { name: 'titleSize', label: 'title_size', type: 'number', min: 8, max: 120, default: 18 },
+                        { name: 'titleAlign', label: 'title_alignment', type: 'select', default: 'center', options: [
+                            { value: 'left', label: 'align_left' },
+                            { value: 'center', label: 'align_center' },
+                            { value: 'right', label: 'align_right' },
+                        ] },
+                        { name: 'titlePosition', label: 'title_position', type: 'select', default: 'top', options: [
+                            { value: 'top', label: 'position_top' },
+                            { value: 'bottom', label: 'position_bottom' },
+                        ] },
                         { name: 'font-size-target', label: 'Target font size (px)', type: 'slider', min: 8, max: 120, default: 36 },
                         { name: 'color-target', label: 'Target color', type: 'color', default: '#f3b11f' },
                         { name: 'font-size-actual', label: 'Actual font size (px)', type: 'slider', min: 8, max: 120, default: 20 },
@@ -129,7 +139,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     label: 'Trend',
                     fields: [
                         { name: 'trendHours', label: 'Trend interval (hours)', type: 'number', min: 1, default: 12, hidden: hasActual },
-                        { name: 'historyInstance', label: 'History instance (empty = auto)', type: 'text', noButton: true, hidden: hasActual },
+                        { name: 'historyInstance', label: 'sql_instance', type: 'text', noButton: true, hidden: hasActual },
                     ],
                 },
             ],
@@ -178,16 +188,6 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         return Number(clamp(snapped, min, max).toFixed(4));
     }
 
-    private recordLive(actual: number | null): void {
-        if (actual !== null && actual !== this.lastLive) {
-            this.lastLive = actual;
-            this.live.push({ ts: Date.now(), val: actual });
-            if (this.live.length > LIVE_BUFFER_MAX) {
-                this.live.shift();
-            }
-        }
-    }
-
     private scheduleSend(value: number): void {
         this.setState({ pending: value });
         clearTimeout(this.sendTimer);
@@ -219,58 +219,13 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         this.scheduleSend(this.snap(min + ((180 - angle) / 180) * (max - min)));
     }
 
-    private async loadTrend(): Promise<void> {
-        const oid = this.state.rxData['oid-actual'];
-        if (!isSet(oid)) {
-            return;
-        }
-        const hours = Number(this.state.rxData.trendHours) > 0 ? Number(this.state.rxData.trendHours) : 12;
-        const end = Date.now();
-        const start = end - hours * 3600_000;
-        let points: Point[] = [];
-        try {
-            const socket = this.props.context.socket;
-            let instance = this.state.rxData.historyInstance;
-            if (!instance) {
-                const obj = (await socket.getObject(oid)) as ioBroker.StateObject | null | undefined;
-                const custom = obj?.common?.custom ?? {};
-                const def = this.props.context.systemConfig?.common?.defaultHistory;
-                instance =
-                    (def && custom[def] ? def : Object.keys(custom).find(i => HISTORY_ADAPTERS.includes(i.split('.')[0]))) ??
-                    '';
-            }
-            if (instance) {
-                const result = (await socket.getHistory(oid, {
-                    instance,
-                    start,
-                    end,
-                    step: Math.max(60_000, Math.round((end - start) / 200)),
-                    aggregate: 'average',
-                    from: false,
-                    ack: false,
-                    q: false,
-                    addId: false,
-                } as ioBroker.GetHistoryOptions)) as ioBroker.State[] | undefined;
-                points = (result ?? [])
-                    .filter(s => typeof s.val === 'number' && Number.isFinite(s.val))
-                    .map(s => ({ ts: s.ts, val: s.val as number }));
-            }
-        } catch {
-            // fall back to live values below
-        }
-        if (points.length < 2) {
-            points = this.live.filter(p => p.ts >= start);
-        }
-        this.setState({ trend: points });
-    }
-
     private onPointerDown = (): void => {
         this.longPressed = false;
         clearTimeout(this.pressTimer);
         const ms = Number(this.state.rxData.longPressMs) > 0 ? Number(this.state.rxData.longPressMs) : 600;
         this.pressTimer = setTimeout(() => {
             this.longPressed = true;
-            this.setState({ showTrend: true, trend: null }, () => void this.loadTrend());
+            this.setState({ showTrend: true });
         }, ms);
     };
 
@@ -312,7 +267,9 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 }}
             >
                 <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span>{ThermostatRound.t('temperature_target')}</span>
+                    <span style={{ flex: 1, textAlign: rxData.titleAlign || 'center', fontSize: Number(rxData.titleSize) || 18 }}>
+                        {rxData.thermostatTitle || ThermostatRound.t('temperature_target')}
+                    </span>
                     <IconButton onClick={() => this.setState({ showControl: false })} aria-label="close">
                         <IconClose />
                     </IconButton>
@@ -355,10 +312,10 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         <text x={polar(0, GAUGE.r).x} y={GAUGE.cy + 22} textAnchor="middle" fontSize="13" fill="currentColor">
                             {this.fmtRaw(max)}
                         </text>
-                        <text x={GAUGE.cx} y={GAUGE.cy - 40} textAnchor="middle" fontSize="44" fontWeight="bold" fill={rxData['color-target'] || '#f3b11f'}>
+                        <text x={GAUGE.cx} y={GAUGE.cy - 8} textAnchor="middle" fontSize="44" fontWeight="bold" fill={rxData['color-target'] || '#f3b11f'}>
                             {this.fmt(shown)}
                         </text>
-                        <text x={GAUGE.cx} y={GAUGE.cy - 8} textAnchor="middle" fontSize="20" fill={rxData['color-actual'] || '#4d86ff'}>
+                        <text x={GAUGE.cx} y={GAUGE.cy - 56} textAnchor="middle" fontSize="20" fill={rxData['color-actual'] || '#4d86ff'}>
                             {this.fmt(actual)}
                         </text>
                     </svg>
@@ -378,53 +335,9 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         return String(Number(v.toFixed(2)));
     }
 
-    private renderTrend(): React.JSX.Element {
+    private renderTrend(actual: number | null): React.JSX.Element {
         const { rxData } = this.state;
         const hours = Number(rxData.trendHours) > 0 ? Number(rxData.trendHours) : 12;
-        const end = Date.now();
-        const start = end - hours * 3600_000;
-        const data = (this.state.trend ?? []).filter(p => p.ts >= start);
-        const W = 400;
-        const H = 220;
-        const pad = { l: 40, r: 12, t: 12, b: 26 };
-        let body: React.JSX.Element;
-        if (this.state.trend === null || data.length < 2) {
-            body = (
-                <text x={W / 2} y={H / 2} textAnchor="middle" fill="currentColor" opacity="0.6">
-                    {this.state.trend === null ? '…' : ThermostatRound.t('no_trend_data')}
-                </text>
-            );
-        } else {
-            let lo = Math.min(...data.map(p => p.val));
-            let hi = Math.max(...data.map(p => p.val));
-            if (hi - lo < 1) {
-                lo -= 0.5;
-                hi += 0.5;
-            }
-            const x = (ts: number): number => pad.l + ((ts - start) / (end - start)) * (W - pad.l - pad.r);
-            const y = (v: number): number => H - pad.b - ((v - lo) / (hi - lo)) * (H - pad.t - pad.b);
-            const line = data.map((p, i) => `${i ? 'L' : 'M'} ${x(p.ts).toFixed(1)} ${y(p.val).toFixed(1)}`).join(' ');
-            const ticks = [lo, (lo + hi) / 2, hi];
-            body = (
-                <>
-                    {ticks.map(t => (
-                        <g key={t}>
-                            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="currentColor" opacity="0.15" />
-                            <text x={pad.l - 4} y={y(t) + 4} textAnchor="end" fontSize="11" fill="currentColor">
-                                {t.toFixed(1)}
-                            </text>
-                        </g>
-                    ))}
-                    <text x={pad.l} y={H - 6} fontSize="11" fill="currentColor">
-                        {new Date(start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </text>
-                    <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize="11" fill="currentColor">
-                        {new Date(end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </text>
-                    <path d={line} fill="none" stroke={rxData['color-actual'] || '#4d86ff'} strokeWidth="2.5" strokeLinejoin="round" />
-                </>
-            );
-        }
         return (
             <Dialog
                 open
@@ -442,17 +355,25 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 }}
             >
                 <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span>
-                        {ThermostatRound.t('trend')} ({hours} h)
+                    <span style={{ flex: 1, textAlign: rxData.titleAlign || 'center', fontSize: Number(rxData.titleSize) || 18 }}>
+                        {rxData.thermostatTitle || ThermostatRound.t('trend')}
                     </span>
                     <IconButton onClick={() => this.setState({ showTrend: false })} aria-label="close">
                         <IconClose />
                     </IconButton>
                 </DialogTitle>
-                <DialogContent>
-                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
-                        {body}
-                    </svg>
+                <DialogContent sx={{ minHeight: 0 }}>
+                    <TemperatureTrend
+                        socket={this.props.context.socket}
+                        oid={rxData['oid-actual']}
+                        sqlInstance={rxData.historyInstance}
+                        defaultHistory={this.props.context.systemConfig?.common?.defaultHistory}
+                        hours={hours}
+                        actual={this.fmt(actual)}
+                        color={rxData['color-actual'] || '#4d86ff'}
+                        unit={rxData.unit || '°C'}
+                        t={ThermostatRound.translate}
+                    />
                 </DialogContent>
             </Dialog>
         );
@@ -463,7 +384,16 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         const { rxData } = this.state;
         const actual = this.num(rxData['oid-actual']);
         const target = this.num(rxData['oid-target']);
-        this.recordLive(actual);
+        const title = rxData.thermostatTitle ? (
+            <div style={{
+                width: '100%',
+                fontSize: Number(rxData.titleSize) || 18,
+                textAlign: rxData.titleAlign || 'center',
+                lineHeight: 1.2,
+            }}>
+                {rxData.thermostatTitle}
+            </div>
+        ) : null;
 
         // The dialogs are siblings of the press area, because React events bubble through portals
         const content = (
@@ -487,6 +417,16 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 onPointerCancel={this.onPointerCancel}
                 onContextMenu={e => e.preventDefault()}
             >
+                {rxData.titlePosition !== 'bottom' ? title : null}
+                <div
+                    style={{
+                        fontSize: Number(rxData['font-size-actual']) || 20,
+                        color: rxData['color-actual'] || undefined,
+                        lineHeight: 1.2,
+                    }}
+                >
+                    {this.fmt(actual)}
+                </div>
                 <div
                     style={{
                         fontSize: Number(rxData['font-size-target']) || 36,
@@ -497,18 +437,10 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 >
                     {this.fmt(this.state.pending ?? target)}
                 </div>
-                <div
-                    style={{
-                        fontSize: Number(rxData['font-size-actual']) || 20,
-                        color: rxData['color-actual'] || undefined,
-                        lineHeight: 1.2,
-                    }}
-                >
-                    {this.fmt(actual)}
-                </div>
+                {rxData.titlePosition === 'bottom' ? title : null}
             </div>
                 {this.state.showControl ? this.renderControl(actual, target) : null}
-                {this.state.showTrend ? this.renderTrend() : null}
+                {this.state.showTrend ? this.renderTrend(actual) : null}
             </div>
         );
 

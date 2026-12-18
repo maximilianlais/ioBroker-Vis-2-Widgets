@@ -1,8 +1,14 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.0",
-    "news": { "0.1.0": { "en": "Initial release", "de": "Erste Version" } },
+    "version": "0.1.1",
+    "news": {
+      "0.1.1": {
+        "en": "Add configurable title and interactive SQL temperature trend",
+        "de": "Einstellbarer Titel und interaktiver SQL-Temperaturverlauf"
+      },
+      "0.1.0": { "en": "Initial release", "de": "Erste Version" }
+    },
     "titleLang": {
       "en": "Vis 2 Widgets Thermostat",
       "de": "Vis 2 Widgets Thermostat"
