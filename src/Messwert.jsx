@@ -99,7 +99,14 @@ export default class Messwert extends window.visRxWidget {
             visSetColor: '#1976d2',
             visName: 'Messwert',
             visWidgetLabel: 'Messwert',
-            visDefaultStyle: { width: 240, height: 120 },
+            visDefaultStyle: {
+                width: 240,
+                height: 120,
+                'border-style': 'solid',
+                'border-width': '1px',
+                'border-color': '#888',
+                'box-sizing': 'border-box',
+            },
             visAttrs: [
                 { name: 'common', fields: [
                     { name: 'oid', type: 'id', label: 'Datenpunkt' },
