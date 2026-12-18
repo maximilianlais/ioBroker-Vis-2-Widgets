@@ -1,0 +1,1 @@
+# ioBroker_Messwert_Widget
