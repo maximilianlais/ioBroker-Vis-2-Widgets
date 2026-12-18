@@ -9,11 +9,12 @@
     "type": "git",
     "url": "git+https://github.com/maximilianlais/ioBroker_Thermostat_Widget.git"
   },
-  "files": ["img/", "io-package.json", "LICENSE", "widgets/"],
+  "files": ["admin/", "img/", "io-package.json", "LICENSE", "widgets/"],
   "scripts": {
     "build": "node tasks",
-    "tsc": "cd src-widgets && tsc",
-    "npm": "npm i && cd src-widgets && npm i"
+    "tsc": "cd src-widgets && npx tsc",
+    "npm": "npm i && cd src-widgets && npm i",
+    "prepublishOnly": "npm run build"
   },
   "devDependencies": {
     "@iobroker/build-tools": "^3.0.3"
