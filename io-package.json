@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "news": {
+      "0.1.7": {
+        "en": "Disable temperature adjustment by dragging the gauge",
+        "de": "Temperatureinstellung durch Ziehen deaktiviert"
+      },
       "0.1.6": {
         "en": "Configurable popup text color and larger adjustment touch areas",
         "de": "Einstellbare Popup-Schriftfarbe und größere Touchflächen"

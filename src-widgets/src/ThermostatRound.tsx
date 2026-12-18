@@ -70,10 +70,8 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
     private pressTimer: ReturnType<typeof setTimeout> | undefined;
     private longPressed = false;
     private sendTimer: ReturnType<typeof setTimeout> | undefined;
-    private dragging = false;
     private sidePress: { x: number; y: number } | null = null;
-    private sideDragged = false;
-    private gaugeRef: React.RefObject<SVGSVGElement | null> = React.createRef();
+    private sideMoved = false;
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -221,22 +219,6 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         this.scheduleSend(this.snap(clamp(base + direction * step, min, max)));
     }
 
-    private dragTo(e: React.PointerEvent): void {
-        const svg = this.gaugeRef.current;
-        if (!svg) {
-            return;
-        }
-        const rect = svg.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * GAUGE.w - GAUGE.cx;
-        const y = GAUGE.cy - ((e.clientY - rect.top) / rect.height) * GAUGE.h;
-        let angle = (Math.atan2(y, x) * 180) / Math.PI; // 180 .. 0 on the top half
-        if (angle < 0) {
-            angle = x < 0 ? 180 : 0;
-        }
-        const { min, max } = this.getRange();
-        this.scheduleSend(this.snap(min + ((180 - angle) / 180) * (max - min)));
-    }
-
     private onPointerDown = (): void => {
         this.longPressed = false;
         clearTimeout(this.pressTimer);
@@ -265,21 +247,26 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 aria-label={direction < 0 ? 'decrease' : 'increase'}
                 onPointerDown={e => {
                     this.sidePress = { x: e.clientX, y: e.clientY };
-                    this.sideDragged = false;
+                    this.sideMoved = false;
                     e.currentTarget.setPointerCapture(e.pointerId);
                 }}
                 onPointerMove={e => {
-                    if (this.sidePress && (this.sideDragged ||
-                        Math.hypot(e.clientX - this.sidePress.x, e.clientY - this.sidePress.y) > 8)) {
-                        this.sideDragged = true;
-                        this.dragTo(e);
+                    if (this.sidePress &&
+                        Math.hypot(e.clientX - this.sidePress.x, e.clientY - this.sidePress.y) > 8) {
+                        this.sideMoved = true;
                     }
                 }}
-                onPointerUp={() => { this.sidePress = null; }}
-                onPointerCancel={() => { this.sidePress = null; this.sideDragged = false; }}
+                onPointerUp={e => {
+                    if (this.sidePress &&
+                        Math.hypot(e.clientX - this.sidePress.x, e.clientY - this.sidePress.y) > 8) {
+                        this.sideMoved = true;
+                    }
+                    this.sidePress = null;
+                }}
+                onPointerCancel={() => { this.sidePress = null; this.sideMoved = false; }}
                 onClick={e => {
-                    if (this.sideDragged && e.detail !== 0) {
-                        this.sideDragged = false;
+                    if (this.sideMoved && e.detail !== 0) {
+                        this.sideMoved = false;
                         return;
                     }
                     this.change(direction);
@@ -338,17 +325,8 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 </DialogTitle>
                 <DialogContent sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, minHeight: 0 }}>
                     <svg
-                        ref={this.gaugeRef}
                         viewBox={`0 0 ${GAUGE.w} ${GAUGE.h}`}
-                        style={{ width: `calc(100% - ${iconSize * 2}px)`, height: 'auto', maxHeight: '100%', touchAction: 'none', userSelect: 'none' }}
-                        onPointerDown={e => {
-                            this.dragging = true;
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                            this.dragTo(e);
-                        }}
-                        onPointerMove={e => this.dragging && this.dragTo(e)}
-                        onPointerUp={() => (this.dragging = false)}
-                        onPointerCancel={() => (this.dragging = false)}
+                        style={{ width: `calc(100% - ${iconSize * 2}px)`, height: 'auto', maxHeight: '100%', userSelect: 'none' }}
                     >
                         <defs>
                             <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1={GAUGE.cx - GAUGE.r} y1="0" x2={GAUGE.cx + GAUGE.r} y2="0">

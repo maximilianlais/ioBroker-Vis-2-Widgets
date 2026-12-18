@@ -53,7 +53,7 @@ test('title, actual temperature and target temperature can be made bold independ
     }
 });
 
-test('popup color applies to both values and side controls support tap and drag', () => {
+test('popup controls adjust by tapping but not by dragging', () => {
     const widget = new ThermostatRound({
         id: 'test',
         rxData: {
@@ -76,25 +76,30 @@ test('popup color applies to both values and side controls support tap and drag'
     assert.equal(plus.props.sx.height, '100%');
     assert.equal(minus.props.sx.border, undefined);
     assert.equal(plus.props.sx.border, undefined);
+    assert.equal(gauge.props.onPointerDown, undefined);
+    assert.equal(gauge.props.onPointerMove, undefined);
 
     const changes = [];
-    const drags = [];
     widget.change = direction => changes.push(direction);
-    widget.dragTo = event => drags.push(event.clientX);
     const pointer = (x, y) => ({
         clientX: x, clientY: y, pointerId: 1,
         currentTarget: { setPointerCapture() {} },
     });
     minus.props.onPointerDown(pointer(10, 10));
-    minus.props.onPointerUp();
+    minus.props.onPointerUp(pointer(10, 10));
     minus.props.onClick({ detail: 1 });
     plus.props.onPointerDown(pointer(90, 10));
-    plus.props.onPointerMove(pointer(75, 10));
-    plus.props.onPointerUp();
+    plus.props.onPointerUp(pointer(90, 10));
     plus.props.onClick({ detail: 1 });
+    plus.props.onPointerDown(pointer(90, 10));
+    plus.props.onPointerMove(pointer(75, 10));
+    plus.props.onPointerUp(pointer(75, 10));
+    plus.props.onClick({ detail: 1 });
+    minus.props.onPointerDown(pointer(10, 10));
+    minus.props.onPointerUp(pointer(25, 10));
+    minus.props.onClick({ detail: 1 });
     plus.props.onClick({ detail: 0 });
-    assert.deepEqual(changes, [-1, 1]);
-    assert.deepEqual(drags, [75]);
+    assert.deepEqual(changes, [-1, 1, 1]);
 
     widget.state.rxData.popupTextColor = '';
     const defaultGauge = widget.renderControl(21, 22).props.children[1].props.children[0];
