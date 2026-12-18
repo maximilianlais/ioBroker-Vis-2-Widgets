@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSqlTrend, selectSqlInstance } from '../src/trendData.ts';
+import { chartSegments, loadSqlTrend, normalizeTrend, selectSqlInstance } from '../src/trendData.ts';
 
 test('selects only enabled SQL instances, preferring the SQL system default', () => {
     const custom = {
@@ -29,11 +29,29 @@ test('loads only the actual state from SQL and sorts valid data within the reque
         },
     };
     const result = await loadSqlTrend(socket, 'sensor.actual', '', 'history.0', 10, 40);
-    assert.deepEqual(result, [{ ts: 20, val: 19 }, { ts: 30, val: 20 }]);
+    assert.deepEqual(result, [{ ts: 20, val: 19 }, { ts: 25, val: null }, { ts: 30, val: 20 }]);
     assert.equal(calls[1][1], 'sensor.actual');
     assert.equal(calls[1][2].instance, 'sql.1');
     assert.equal(calls[1][2].start, 10);
     assert.equal(calls[1][2].end, 40);
+});
+
+test('breaks the graph at missing values and handles numeric strings and constant values', () => {
+    const points = normalizeTrend([
+        { ts: 30, val: '21' }, { ts: 10, val: 20 }, { ts: 20, val: null },
+        { ts: 40, val: '' }, { ts: 50, val: 21 }, { ts: 99, val: 99 },
+    ], 0, 60);
+    assert.deepEqual(points, [
+        { ts: 10, val: 20 }, { ts: 20, val: null }, { ts: 30, val: 21 },
+        { ts: 40, val: null }, { ts: 50, val: 21 },
+    ]);
+    assert.deepEqual(chartSegments(points, 0, 60), {
+        segments: [[[10 / 60 * 100, 95]], [[50, 5]], [[50 / 60 * 100, 5]]], min: 20, max: 21,
+    });
+    assert.deepEqual(chartSegments([{ ts: 10, val: 21 }, { ts: 20, val: 21 }], 0, 40), {
+        segments: [[[25, 50], [50, 50]]], min: 21, max: 21,
+    });
+    assert.deepEqual(chartSegments([{ ts: 10, val: null }], 0, 40), { segments: [], min: null, max: null });
 });
 
 test('reports missing SQL configuration and SQL errors rather than falling back', async () => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Button, ButtonGroup, LinearProgress, Typography } from '@mui/material';
 import type { Connection } from '@iobroker/gui-components';
-import { loadSqlTrend, TrendConfigurationError, type TrendPoint } from './trendData';
+import type { VisTheme } from '@iobroker/types-vis-2';
+import { chartSegments, loadSqlTrend, TrendConfigurationError, type TrendPoint } from './trendData';
 
 type Props = {
     socket: Connection;
@@ -9,10 +9,8 @@ type Props = {
     sqlInstance?: string;
     defaultHistory?: string;
     hours: number;
-    actual: string;
-    color: string;
     fontSize?: number;
-    textColor?: string;
+    theme: VisTheme;
     unit: string;
     t: (key: string) => string;
 };
@@ -111,19 +109,19 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
         const rect = svg.current?.getBoundingClientRect();
         return rect && rect.width ? Math.max(0, Math.min(1, ((clientX - rect.left) * width / rect.width - left) / plotWidth)) : 0;
     };
-    const visiblePoints = points.filter(point => point.ts >= range.start && point.ts <= range.end);
-    const values = visiblePoints.map(point => point.val);
-    let min = values.length ? Math.min(...values) : 0;
-    let max = values.length ? Math.max(...values) : 1;
+    const visiblePoints = points.filter((point): point is { ts: number; val: number } =>
+        point.ts >= range.start && point.ts <= range.end && point.val !== null);
+    const chart = chartSegments(points, range.start, range.end);
+    let min = chart.min ?? 0;
+    let max = chart.max ?? 1;
     if (max - min < 1) {
         min -= 0.5;
         max += 0.5;
     }
     const y = (value: number): number => top + (max - value) / (max - min) * plotHeight;
     const x = (ts: number): number => left + (ts - range.start) / (range.end - range.start) * plotWidth;
-    const path = visiblePoints.map((point, index) => `${index ? 'L' : 'M'}${x(point.ts)} ${y(point.val)}`).join(' ');
     const selectedTime = cursor === null ? null : range.start + cursor * (range.end - range.start);
-    const selected = selectedTime === null ? null : visiblePoints.reduce<TrendPoint | null>(
+    const selected = selectedTime === null ? null : visiblePoints.reduce<{ ts: number; val: number } | null>(
         (closest, point) => !closest || Math.abs(point.ts - selectedTime) < Math.abs(closest.ts - selectedTime) ? point : closest,
         null,
     );
@@ -132,26 +130,45 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
     });
 
     return (
-        <Box sx={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 0.5, fontSize: props.fontSize, color: props.textColor }}>
-            <Box sx={{ overflowX: 'auto', flexShrink: 0 }}>
-                <ButtonGroup size="small">
+        <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, fontSize: props.fontSize }}>
+            <div style={{ overflowX: 'auto', flexShrink: 0 }}>
+                <div role="group" aria-label={props.t('trend_period')} style={{ display: 'flex', width: 'max-content', borderRadius: 4, overflow: 'hidden' }}>
                     {periods.map(hours => (
-                        <Button key={hours} onClick={() => changePeriod(hours)}>
+                        <button key={hours} type="button" aria-pressed={range.end - range.start === hours * 3_600_000}
+                            onClick={() => changePeriod(hours)}
+                            style={{
+                                padding: '6px 10px',
+                                border: `1px solid ${props.theme.palette.divider}`,
+                                marginRight: -1,
+                                background: range.end - range.start === hours * 3_600_000 ? props.theme.palette.action.selected : 'transparent',
+                                color: range.end - range.start === hours * 3_600_000 ? props.theme.palette.primary.main : 'inherit',
+                                font: 'inherit',
+                                cursor: 'pointer',
+                            }}>
                             {hours < 24 ? `${hours} h` : `${hours / 24} d`}
-                        </Button>
+                        </button>
                     ))}
-                </ButtonGroup>
-            </Box>
-            {loading ? <LinearProgress /> : null}
-            {error ? <Typography role="alert" color="error" variant="body2">{error}</Typography> : null}
+                </div>
+            </div>
+            {loading ? <div role="status">{props.t('trend_loading')}</div> : null}
+            {loading ? <progress aria-label={props.t('trend_loading')} style={{ width: '100%', accentColor: props.theme.palette.primary.main }} /> : null}
+            {error ? <div role="alert">{error}</div> : null}
             {!loading && !error && !points.length ? (
-                <Typography variant="body2" sx={{ fontSize: 'inherit', color: 'inherit' }}>{props.t('no_trend_data')}</Typography>
+                <div role="status">{props.t('no_trend_data')}</div>
             ) : null}
+            {!loading && !error && points.length > 0 && !visiblePoints.length ? (
+                <div role="status">{props.t('no_trend_data')}</div>
+            ) : null}
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 8 }}>
+            {visiblePoints.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontSize: props.fontSize || 12 }}>
+                <span>{max.toFixed(1)}</span><span>{min.toFixed(1)}</span>
+            </div>}
             <svg
                 ref={svg}
                 viewBox={`0 0 ${width} ${height}`}
-                style={{ width: '100%', flex: 1, minHeight: 80, touchAction: 'none' }}
-                aria-label={props.t('temperature_actual')}
+                style={{ width: '100%', height: '100%', minHeight: 80, overflow: 'visible', touchAction: 'none' }}
+                role="img"
+                aria-label={props.t('trend')}
                 onPointerDown={event => {
                     drag.current = { x: event.clientX, start: range.start, end: range.end };
                     event.currentTarget.setPointerCapture(event.pointerId);
@@ -180,15 +197,18 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
                 })}
                 <text x={left} y={height - 8} fill="currentColor" fontSize={props.fontSize || 12}>{timeLabel(range.start)}</text>
                 <text x={width - right} y={height - 8} textAnchor="end" fill="currentColor" fontSize={props.fontSize || 12}>{timeLabel(range.end)}</text>
-                <path d={path} fill="none" stroke={props.color} strokeWidth="2.5" />
-                {visiblePoints.length === 1 ? <circle cx={x(visiblePoints[0].ts)} cy={y(visiblePoints[0].val)} r="3" fill={props.color} /> : null}
+                {chart.segments.map((segment, index) => segment.length === 1
+                    ? <circle key={index} cx={left + segment[0][0] / 100 * plotWidth} cy={top + (segment[0][1] - 5) / 90 * plotHeight} r="3" fill={props.theme.palette.primary.main} />
+                    : <polyline key={index} points={segment.map(point => `${left + point[0] / 100 * plotWidth},${top + (point[1] - 5) / 90 * plotHeight}`).join(' ')}
+                        fill="none" stroke={props.theme.palette.primary.main} strokeWidth="2.5" />)}
                 {selected ? <g>
                     <line x1={x(selected.ts)} x2={x(selected.ts)} y1={top} y2={height - bottom} stroke="currentColor" opacity="0.5" />
-                    <circle cx={x(selected.ts)} cy={y(selected.val)} r="4" fill={props.color} />
+                    <circle cx={x(selected.ts)} cy={y(selected.val)} r="4" fill={props.theme.palette.primary.main} />
                     <title>{`${timeLabel(selected.ts)}: ${selected.val} ${props.unit}`}</title>
                 </g> : null}
             </svg>
-            {selected ? <Typography variant="caption" sx={{ fontSize: 'inherit', color: 'inherit' }}>{timeLabel(selected.ts)}: {selected.val} {props.unit}</Typography> : null}
-        </Box>
+            </div>
+            {selected ? <div style={{ fontSize: props.fontSize || 12, color: props.theme.palette.text.secondary }}>{timeLabel(selected.ts)}: {selected.val} {props.unit}</div> : null}
+        </div>
     );
 }

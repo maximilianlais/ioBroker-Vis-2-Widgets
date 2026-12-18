@@ -169,7 +169,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         { name: 'trendHeight', label: 'Trend popup height (px)', type: 'number', min: 200, default: 450 },
                         { name: 'trendFontSize', label: 'Trend popup font size (px)', type: 'number', min: 8, default: 14 },
                         { name: 'trendTextColor', label: 'Trend popup text color', type: 'color' },
-                        { name: 'trendHours', label: 'Trend interval (hours)', type: 'number', min: 1, default: 12, hidden: hasActual },
+                        { name: 'trendHours', label: 'Trend interval (hours)', type: 'number', min: 1, default: 24, hidden: hasActual },
                         { name: 'historyInstance', label: 'sql_instance', type: 'text', noButton: true, hidden: hasActual },
                     ],
                 },
@@ -388,20 +388,30 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         return String(Number(v.toFixed(2)));
     }
 
-    private renderTrend(actual: number | null): React.JSX.Element {
+    private renderTrend(): React.JSX.Element {
         const { rxData } = this.state;
-        const hours = Number(rxData.trendHours) > 0 ? Number(rxData.trendHours) : 12;
+        const theme = this.props.context.theme;
+        const hours = Number(rxData.trendHours) > 0 ? Number(rxData.trendHours) : 24;
         return (
             <Dialog
                 open
                 onClose={() => this.setState({ showTrend: false })}
+                aria-label={`${rxData.thermostatTitle || ThermostatRound.t('set_label')} – ${ThermostatRound.t('trend')}`}
                 slotProps={{
+                    backdrop: { sx: { background: 'rgba(0,0,0,.55)' } },
                     paper: {
                         style: {
                             width: Number(rxData.trendWidth) || 600,
                             height: Number(rxData.trendHeight) || 450,
-                            color: rxData.trendTextColor || undefined,
-                            fontSize: Number(rxData.trendFontSize) || 14,
+                            boxSizing: 'border-box',
+                            background: theme.palette.background.paper,
+                            color: rxData.trendTextColor || theme.palette.text.primary,
+                            border: `1px solid ${theme.palette.divider}`,
+                            borderRadius: theme.shape.borderRadius,
+                            boxShadow: theme.shadows[24],
+                            padding: 24,
+                            gap: 12,
+                            fontSize: Number(rxData.trendFontSize) || undefined,
                             maxWidth: '95vw',
                             maxHeight: '95vh',
                             margin: 8,
@@ -409,25 +419,23 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     },
                 }}
             >
-                <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ flex: 1, textAlign: rxData.titleAlign || 'center', fontSize: Number(rxData.titleSize) || 18 }}>
-                        {rxData.thermostatTitle || ThermostatRound.t('trend')}
-                    </span>
-                    <IconButton onClick={() => this.setState({ showTrend: false })} aria-label="close">
-                        <IconClose />
-                    </IconButton>
+                <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 20, fontWeight: 500, padding: 0 }}>
+                    <strong style={{ flex: 1, textAlign: rxData.titleAlign || 'left', fontSize: Number(rxData.titleSize) || 20 }}>
+                        {rxData.thermostatTitle || ThermostatRound.t('set_label')} – {ThermostatRound.t('trend')}
+                    </strong>
+                    <button autoFocus type="button" onClick={() => this.setState({ showTrend: false })}
+                        aria-label={ThermostatRound.t('close')}
+                        style={{ border: 0, background: 'transparent', color: 'inherit', fontSize: 24, cursor: 'pointer' }}>×</button>
                 </DialogTitle>
-                <DialogContent sx={{ minHeight: 0 }}>
+                <DialogContent sx={{ minHeight: 0, padding: 0, display: 'flex', flexDirection: 'column', overflow: 'visible' }}>
                     <TemperatureTrend
                         socket={this.props.context.socket}
                         oid={rxData['oid-actual']}
                         sqlInstance={rxData.historyInstance}
                         defaultHistory={this.props.context.systemConfig?.common?.defaultHistory}
                         hours={hours}
-                        actual={this.fmt(actual)}
-                        color={rxData['color-actual'] || '#4d86ff'}
-                        fontSize={Number(rxData.trendFontSize) || 14}
-                        textColor={rxData.trendTextColor || undefined}
+                        fontSize={Number(rxData.trendFontSize) || undefined}
+                        theme={theme}
                         unit={rxData.unit || '°C'}
                         t={ThermostatRound.translate}
                     />
@@ -499,7 +507,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 {rxData.titlePosition === 'bottom' ? title : null}
             </div>
                 {this.state.showControl ? this.renderControl(actual, target) : null}
-                {this.state.showTrend ? this.renderTrend(actual) : null}
+                {this.state.showTrend ? this.renderTrend() : null}
             </div>
         );
 

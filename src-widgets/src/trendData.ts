@@ -1,6 +1,6 @@
 import type { Connection } from '@iobroker/gui-components';
 
-export type TrendPoint = { ts: number; val: number };
+export type TrendPoint = { ts: number; val: number | null };
 
 export class TrendConfigurationError extends Error {
     readonly translationKey: string;
@@ -29,11 +29,42 @@ export function selectSqlInstance(
 
 export function normalizeTrend(points: { ts: number; val: unknown }[], start: number, end: number): TrendPoint[] {
     return points
-        .filter((point): point is TrendPoint =>
-            !!point && typeof point.val === 'number' && Number.isFinite(point.val) &&
-            Number.isFinite(point.ts) && point.ts >= start && point.ts <= end,
-        )
+        .filter(point => !!point && Number.isFinite(Number(point.ts)) && point.ts >= start && point.ts <= end)
+        .map(point => ({
+            ts: Number(point.ts),
+            val: point.val !== null && point.val !== undefined && point.val !== '' && Number.isFinite(Number(point.val))
+                ? Number(point.val) : null,
+        }))
         .sort((a, b) => a.ts - b.ts);
+}
+
+export function chartSegments(points: TrendPoint[], start: number, end: number): {
+    segments: [number, number][][];
+    min: number | null;
+    max: number | null;
+} {
+    const visible = points.filter(point => point.ts >= start && point.ts <= end);
+    const values = visible.flatMap(point => point.val === null ? [] : [point.val]);
+    if (!values.length) {
+        return { segments: [], min: null, max: null };
+    }
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const segments: [number, number][][] = [];
+    let segment: [number, number][] = [];
+    for (const point of visible) {
+        if (point.val === null) {
+            if (segment.length) segments.push(segment);
+            segment = [];
+        } else {
+            segment.push([
+                (point.ts - start) / (end - start) * 100,
+                min === max ? 50 : 95 - (point.val - min) / (max - min) * 90,
+            ]);
+        }
+    }
+    if (segment.length) segments.push(segment);
+    return { segments, min, max };
 }
 
 export async function loadSqlTrend(

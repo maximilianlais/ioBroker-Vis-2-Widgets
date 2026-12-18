@@ -133,3 +133,33 @@ test('plus and minus positions can be configured independently without moving th
     assert.equal(minus.props.sx.width, '33.333333%');
     assert.equal(plus.props.sx.width, '33.333333%');
 });
+
+test('trend popup uses the theme and keeps configured size and SQL settings', () => {
+    ThermostatRound.t = key => ({ trend: 'Verlauf', close: 'Schließen' })[key] || key;
+    const theme = {
+        palette: { background: { paper: '#222' }, text: { primary: '#eee' }, divider: '#444' },
+        shape: { borderRadius: 4 },
+        shadows: Array(25).fill('none'),
+    };
+    const socket = {};
+    const widget = new ThermostatRound({
+        rxData: {
+            thermostatTitle: 'Wohnzimmer', 'oid-actual': 'sensor.actual',
+            historyInstance: 'sql.1', trendWidth: 700, trendHeight: 500,
+            trendFontSize: 16, trendTextColor: '#abcdef',
+        },
+        context: { theme, socket, systemConfig: { common: { defaultHistory: 'sql.0' } } },
+    });
+    const dialog = widget.renderTrend();
+    assert.equal(dialog.props.slotProps.paper.style.width, 700);
+    assert.equal(dialog.props.slotProps.paper.style.height, 500);
+    assert.equal(dialog.props.slotProps.paper.style.background, '#222');
+    assert.equal(dialog.props.slotProps.paper.style.color, '#abcdef');
+    assert.deepEqual(dialog.props.children[0].props.children[0].props.children, ['Wohnzimmer', ' – ', 'Verlauf']);
+    const chart = dialog.props.children[1].props.children;
+    assert.equal(chart.props.hours, 24);
+    assert.equal(chart.props.oid, 'sensor.actual');
+    assert.equal(chart.props.sqlInstance, 'sql.1');
+    assert.equal(chart.props.theme, theme);
+    assert.equal(chart.props.fontSize, 16);
+});

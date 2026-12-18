@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "news": {
+      "0.1.9": {
+        "en": "Align the history popup with the Messwert widget",
+        "de": "Verlaufspopup an das Messwert-Widget angeglichen"
+      },
       "0.1.8": {
         "en": "Configurable positions for the plus and minus symbols",
         "de": "Positionen der Plus- und Minuszeichen einstellbar"
