@@ -1,0 +1,45 @@
+{
+  "common": {
+    "name": "vis-2-widgets-thermostat",
+    "version": "0.1.0",
+    "news": { "0.1.0": { "en": "Initial release", "de": "Erste Version" } },
+    "titleLang": {
+      "en": "Vis 2 Widgets Thermostat",
+      "de": "Vis 2 Widgets Thermostat"
+    },
+    "desc": {
+      "en": "Round thermostat widget with popup and trend chart for vis-2",
+      "de": "Rundes Thermostat-Widget mit Popup und Trend-Diagramm für vis-2"
+    },
+    "authors": ["maximilianlais"],
+    "keywords": ["vis-2-widgets-thermostat"],
+    "platform": "Javascript/Node.js",
+    "icon": "vis-2-widgets-thermostat.svg",
+    "enabled": true,
+    "readme": "https://github.com/maximilianlais/ioBroker_Thermostat_Widget/blob/main/README.md",
+    "loglevel": "info",
+    "mode": "none",
+    "singleton": true,
+    "adminUI": { "config": "none" },
+    "nogit": true,
+    "onlyWWW": true,
+    "type": "visualization-widgets",
+    "connectionType": "local",
+    "dataSource": "poll",
+    "licenseInformation": { "license": "MIT", "type": "free" },
+    "visWidgets": {
+      "vis2ThermostatWidgets": {
+        "i18n": "component",
+        "name": "vis2ThermostatWidgets",
+        "url": "vis-2-widgets-thermostat/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["ThermostatRound"]
+      }
+    },
+    "dependencies": [{ "vis-2": ">=2.20.0" }],
+    "restartAdapters": ["vis-2"]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}

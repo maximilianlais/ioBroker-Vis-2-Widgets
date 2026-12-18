@@ -1,0 +1,35 @@
+{
+    "name": "iobroker.vis-2-widgets-thermostat",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "dependencies": {
+        "@iobroker/types-vis-2": "~2.20.15",
+        "@module-federation/vite": "^1.23.9",
+        "@vitejs/plugin-react": "^6.1.2",
+        "tslib": "^2.8.1"
+    },
+    "devDependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.1",
+        "@iobroker/gui-components": "^10.4.10",
+        "@iobroker/types": "^7.2.5",
+        "@mui/icons-material": "^9.5.0",
+        "@mui/material": "^9.6.0",
+        "@mui/system": "^9.6.0",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "esbuild": "^0.28.2",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "rollup": "^4.71.1",
+        "typescript": "~6.0.3",
+        "vite": "^8.4.1"
+    },
+    "scripts": {
+        "start": "vite --port 4173",
+        "build": "tsc && vite build"
+    },
+    "homepage": "."
+}
