@@ -99,14 +99,7 @@ export default class Messwert extends window.visRxWidget {
             visSetColor: '#1976d2',
             visName: 'Messwert',
             visWidgetLabel: 'Messwert',
-            visDefaultStyle: {
-                width: 240,
-                height: 120,
-                'border-style': 'solid',
-                'border-width': '1px',
-                'border-color': '#888',
-                'box-sizing': 'border-box',
-            },
+            visDefaultStyle: { width: 240, height: 120 },
             visAttrs: [
                 { name: 'common', fields: [
                     { name: 'oid', type: 'id', label: 'Datenpunkt' },
@@ -147,12 +140,28 @@ export default class Messwert extends window.visRxWidget {
 
     renderWidgetBody(props) {
         super.renderWidgetBody(props);
-        const hasBorderStyle = ['border', 'borderWidth', 'borderStyle', 'borderColor']
-            .some(name => props.style[name] != null && props.style[name] !== '');
-        if (!hasBorderStyle) {
-            props.style.border = '1px solid #888';
-            props.style.boxSizing = 'border-box';
+        const theme = this.props.context.theme;
+        const style = props.style;
+        const hasBorder = ['border', 'borderWidth', 'borderStyle', 'borderColor']
+            .some(name => style[name] != null && style[name] !== '');
+        const hasBackground = ['background', 'backgroundColor', 'backgroundImage']
+            .some(name => style[name] != null && style[name] !== '');
+
+        if (!hasBorder) {
+            style.border = `1px solid ${theme.palette.divider}`;
+        } else if (
+            style.border == null &&
+            (style.borderWidth === '1px' || style.borderWidth === 1) &&
+            style.borderStyle === 'solid' &&
+            style.borderColor === '#888'
+        ) {
+            style.borderColor = theme.palette.divider;
         }
+        if (!hasBackground) style.backgroundColor = theme.palette.background.paper;
+        style.borderRadius ??= theme.shape.borderRadius;
+        style.boxShadow ??= theme.shadows[1];
+        style.boxSizing ??= 'border-box';
+
         const data = this.state.rxData;
         const raw = this.state.values[`${data.oid}.val`];
         const decimals = data.decimals === '' || data.decimals == null ? null : Number(data.decimals);
