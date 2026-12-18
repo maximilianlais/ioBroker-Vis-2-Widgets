@@ -133,7 +133,6 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
 
     return (
         <Box sx={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 0.5, fontSize: props.fontSize, color: props.textColor }}>
-            <Typography variant="body2" sx={{ fontSize: 'inherit', color: 'inherit' }}>{props.t('temperature_actual')}: {props.actual}</Typography>
             <Box sx={{ overflowX: 'auto', flexShrink: 0 }}>
                 <ButtonGroup size="small">
                     {periods.map(hours => (
