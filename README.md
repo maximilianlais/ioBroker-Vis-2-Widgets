@@ -2,7 +2,7 @@
 
 Round thermostat widget for ioBroker **vis-2**.
 
-- **Widget**: shows actual temperature above target temperature. Font sizes and colors are configurable; an optional bold setting applies to the title and both temperatures.
+- **Widget**: shows actual temperature above target temperature. Font sizes and colors are configurable; bold can be enabled separately for the title, actual temperature and target temperature.
 - **Title**: optional, with configurable font size, horizontal alignment and placement above or below the temperatures. It also appears in both popups.
 - **Tap**: popup with a half-circle gauge (cold = min, hot = max). Minus on the left, plus on the right; the arc can also be dragged. Step size and popup width/height are configurable.
 - **Long press** (duration configurable): opens an interactive trend of the actual temperature, with selectable periods, drag-to-pan, mouse-wheel zoom and values under the pointer. The chart is an independent implementation, not the VIS-2 standard component.

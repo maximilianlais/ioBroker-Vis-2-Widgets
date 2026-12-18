@@ -24,6 +24,8 @@ type RxData = {
     'font-size-actual': number;
     'color-actual': string;
     boldText?: boolean;
+    boldTitle?: boolean;
+    boldTarget?: boolean;
     thermostatTitle: string;
     titleSize: number;
     titleAlign: 'left' | 'center' | 'right';
@@ -129,7 +131,9 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         { name: 'color-target', label: 'Target color', type: 'color', default: '#f3b11f' },
                         { name: 'font-size-actual', label: 'Actual font size (px)', type: 'slider', min: 8, max: 120, default: 20 },
                         { name: 'color-actual', label: 'Actual color', type: 'color', default: '#4d86ff' },
-                        { name: 'boldText', label: 'bold_text', type: 'checkbox', default: false },
+                        { name: 'boldTitle', label: 'bold_title', type: 'checkbox', default: false },
+                        { name: 'boldText', label: 'bold_actual', type: 'checkbox', default: false },
+                        { name: 'boldTarget', label: 'bold_target', type: 'checkbox', default: false },
                     ],
                 },
                 {
@@ -407,7 +411,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 fontSize: Number(rxData.titleSize) || 18,
                 textAlign: rxData.titleAlign || 'center',
                 lineHeight: 1.2,
-                fontWeight: rxData.boldText ? 'bold' : undefined,
+                fontWeight: rxData.boldTitle ? 'bold' : undefined,
             }}>
                 {rxData.thermostatTitle}
             </div>
@@ -451,7 +455,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         fontSize: Number(rxData['font-size-target']) || 36,
                         color: rxData['color-target'] || undefined,
                         lineHeight: 1.1,
-                        fontWeight: rxData.boldText ? 'bold' : 500,
+                        fontWeight: rxData.boldTarget ? 'bold' : 500,
                     }}
                 >
                     {this.fmt(this.state.pending ?? target)}

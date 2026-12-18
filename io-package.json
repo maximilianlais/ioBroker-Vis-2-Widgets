@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "news": {
+      "0.1.5": {
+        "en": "Separate bold settings for title, actual and target temperatures",
+        "de": "Fettschrift für Titel, Ist- und Solltemperatur getrennt einstellbar"
+      },
       "0.1.4": {
         "en": "Add optional bold text for the widget",
         "de": "Option für fette Widget-Schrift hinzugefügt"
