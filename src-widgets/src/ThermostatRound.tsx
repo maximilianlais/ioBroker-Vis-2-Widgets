@@ -71,6 +71,8 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
     private longPressed = false;
     private sendTimer: ReturnType<typeof setTimeout> | undefined;
     private dragging = false;
+    private sidePress: { x: number; y: number } | null = null;
+    private sideDragged = false;
     private gaugeRef: React.RefObject<SVGSVGElement | null> = React.createRef();
 
     constructor(props: VisRxWidgetProps) {
@@ -142,7 +144,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     fields: [
                         { name: 'popupWidth', label: 'Popup width (px)', type: 'number', min: 200, default: 420 },
                         { name: 'popupHeight', label: 'Popup height (px)', type: 'number', min: 200, default: 380 },
-                        { name: 'popupTextColor', label: 'Popup text color', type: 'color' },
+                        { name: 'popupTextColor', label: 'popup_text_color', type: 'color' },
                         { name: 'longPressMs', label: 'Long press duration (ms)', type: 'number', min: 200, default: 600 },
                     ],
                 },
@@ -219,7 +221,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         this.scheduleSend(this.snap(clamp(base + direction * step, min, max)));
     }
 
-    private dragTo(e: React.PointerEvent<SVGSVGElement>): void {
+    private dragTo(e: React.PointerEvent): void {
         const svg = this.gaugeRef.current;
         if (!svg) {
             return;
@@ -257,6 +259,49 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         this.longPressed = true;
     };
 
+    private renderAdjustButton(direction: -1 | 1, iconSize: number): React.JSX.Element {
+        return (
+            <IconButton
+                aria-label={direction < 0 ? 'decrease' : 'increase'}
+                onPointerDown={e => {
+                    this.sidePress = { x: e.clientX, y: e.clientY };
+                    this.sideDragged = false;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={e => {
+                    if (this.sidePress && (this.sideDragged ||
+                        Math.hypot(e.clientX - this.sidePress.x, e.clientY - this.sidePress.y) > 8)) {
+                        this.sideDragged = true;
+                        this.dragTo(e);
+                    }
+                }}
+                onPointerUp={() => { this.sidePress = null; }}
+                onPointerCancel={() => { this.sidePress = null; this.sideDragged = false; }}
+                onClick={e => {
+                    if (this.sideDragged && e.detail !== 0) {
+                        this.sideDragged = false;
+                        return;
+                    }
+                    this.change(direction);
+                }}
+                sx={{
+                    position: 'absolute',
+                    top: 0,
+                    [direction < 0 ? 'left' : 'right']: 0,
+                    width: '33.333333%',
+                    height: '100%',
+                    borderRadius: 0,
+                    color: 'inherit',
+                    touchAction: 'none',
+                    justifyContent: direction < 0 ? 'flex-start' : 'flex-end',
+                    [direction < 0 ? 'paddingLeft' : 'paddingRight']: Math.max(0, (iconSize - 35) / 2),
+                }}
+            >
+                {direction < 0 ? <IconMinus fontSize="large" /> : <IconPlus fontSize="large" />}
+            </IconButton>
+        );
+    }
+
     private renderControl(actual: number | null, target: number | null): React.JSX.Element {
         const { min, max } = this.getRange();
         const { rxData } = this.state;
@@ -264,7 +309,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
         const fraction = shown === null ? 0 : clamp((shown - min) / (max - min), 0, 1);
         const knob = polar(180 - fraction * 180);
         const gradId = `grad-${this.props.id}`;
-        const iconSize = Math.min(72, Math.max(40, Number(rxData.popupWidth) / 6));
+        const iconSize = Math.min(72, Math.max(40, (Number(rxData.popupWidth) || 420) / 6));
 
         return (
             <Dialog
@@ -287,22 +332,15 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     <span style={{ flex: 1, textAlign: rxData.titleAlign || 'center', fontSize: Number(rxData.titleSize) || 18 }}>
                         {rxData.thermostatTitle || ThermostatRound.t('temperature_target')}
                     </span>
-                    <IconButton onClick={() => this.setState({ showControl: false })} aria-label="close">
+                    <IconButton onClick={() => this.setState({ showControl: false })} aria-label="close" sx={{ color: rxData.popupTextColor ? 'inherit' : undefined }}>
                         <IconClose />
                     </IconButton>
                 </DialogTitle>
-                <DialogContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-                    <IconButton
-                        aria-label="decrease"
-                        onClick={() => this.change(-1)}
-                        sx={{ border: '1px solid', width: iconSize, height: iconSize, flexShrink: 0 }}
-                    >
-                        <IconMinus fontSize="large" />
-                    </IconButton>
+                <DialogContent sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, minHeight: 0 }}>
                     <svg
                         ref={this.gaugeRef}
                         viewBox={`0 0 ${GAUGE.w} ${GAUGE.h}`}
-                        style={{ flex: 1, minWidth: 0, maxHeight: '100%', touchAction: 'none', userSelect: 'none' }}
+                        style={{ width: `calc(100% - ${iconSize * 2}px)`, height: 'auto', maxHeight: '100%', touchAction: 'none', userSelect: 'none' }}
                         onPointerDown={e => {
                             this.dragging = true;
                             e.currentTarget.setPointerCapture(e.pointerId);
@@ -329,20 +367,15 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         <text x={polar(0, GAUGE.r).x} y={GAUGE.cy + 22} textAnchor="middle" fontSize="13" fill="currentColor">
                             {this.fmtRaw(max)}
                         </text>
-                        <text x={GAUGE.cx} y={GAUGE.cy - 8} textAnchor="middle" fontSize="44" fontWeight="bold" fill={rxData['color-target'] || '#f3b11f'}>
+                        <text x={GAUGE.cx} y={GAUGE.cy - 8} textAnchor="middle" fontSize="44" fontWeight="bold" fill={rxData.popupTextColor || rxData['color-target'] || '#f3b11f'}>
                             {this.fmt(shown)}
                         </text>
-                        <text x={GAUGE.cx} y={GAUGE.cy - 56} textAnchor="middle" fontSize="20" fill={rxData['color-actual'] || '#4d86ff'}>
+                        <text x={GAUGE.cx} y={GAUGE.cy - 56} textAnchor="middle" fontSize="20" fill={rxData.popupTextColor || rxData['color-actual'] || '#4d86ff'}>
                             {this.fmt(actual)}
                         </text>
                     </svg>
-                    <IconButton
-                        aria-label="increase"
-                        onClick={() => this.change(1)}
-                        sx={{ border: '1px solid', width: iconSize, height: iconSize, flexShrink: 0 }}
-                    >
-                        <IconPlus fontSize="large" />
-                    </IconButton>
+                    {this.renderAdjustButton(-1, iconSize)}
+                    {this.renderAdjustButton(1, iconSize)}
                 </DialogContent>
             </Dialog>
         );

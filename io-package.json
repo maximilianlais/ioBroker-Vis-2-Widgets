@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "news": {
+      "0.1.6": {
+        "en": "Configurable popup text color and larger adjustment touch areas",
+        "de": "Einstellbare Popup-Schriftfarbe und größere Touchflächen"
+      },
       "0.1.5": {
         "en": "Separate bold settings for title, actual and target temperatures",
         "de": "Fettschrift für Titel, Ist- und Solltemperatur getrennt einstellbar"

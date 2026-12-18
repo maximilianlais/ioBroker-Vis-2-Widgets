@@ -52,3 +52,53 @@ test('title, actual temperature and target temperature can be made bold independ
         assert.deepEqual([title.props.style.fontWeight, actual.props.style.fontWeight, target.props.style.fontWeight], weights);
     }
 });
+
+test('popup color applies to both values and side controls support tap and drag', () => {
+    const widget = new ThermostatRound({
+        id: 'test',
+        rxData: {
+            thermostatTitle: 'Room',
+            popupTextColor: '#123456',
+            'color-actual': '#112233',
+            'color-target': '#445566',
+        },
+    });
+    const dialog = widget.renderControl(21, 22);
+    assert.equal(dialog.props.slotProps.paper.style.color, '#123456');
+    const content = dialog.props.children[1];
+    const [gauge, minus, plus] = content.props.children;
+    const labels = gauge.props.children.filter(child => child?.type === 'text');
+    assert.equal(labels[2].props.fill, '#123456');
+    assert.equal(labels[3].props.fill, '#123456');
+    assert.equal(minus.props.sx.width, '33.333333%');
+    assert.equal(plus.props.sx.width, '33.333333%');
+    assert.equal(minus.props.sx.height, '100%');
+    assert.equal(plus.props.sx.height, '100%');
+    assert.equal(minus.props.sx.border, undefined);
+    assert.equal(plus.props.sx.border, undefined);
+
+    const changes = [];
+    const drags = [];
+    widget.change = direction => changes.push(direction);
+    widget.dragTo = event => drags.push(event.clientX);
+    const pointer = (x, y) => ({
+        clientX: x, clientY: y, pointerId: 1,
+        currentTarget: { setPointerCapture() {} },
+    });
+    minus.props.onPointerDown(pointer(10, 10));
+    minus.props.onPointerUp();
+    minus.props.onClick({ detail: 1 });
+    plus.props.onPointerDown(pointer(90, 10));
+    plus.props.onPointerMove(pointer(75, 10));
+    plus.props.onPointerUp();
+    plus.props.onClick({ detail: 1 });
+    plus.props.onClick({ detail: 0 });
+    assert.deepEqual(changes, [-1, 1]);
+    assert.deepEqual(drags, [75]);
+
+    widget.state.rxData.popupTextColor = '';
+    const defaultGauge = widget.renderControl(21, 22).props.children[1].props.children[0];
+    const defaultLabels = defaultGauge.props.children.filter(child => child?.type === 'text');
+    assert.equal(defaultLabels[2].props.fill, '#445566');
+    assert.equal(defaultLabels[3].props.fill, '#112233');
+});
