@@ -1,7 +1,7 @@
 {
     "name": "iobroker.vis-2-widgets-thermostat",
     "private": true,
-    "version": "0.1.7",
+    "version": "0.1.8",
     "type": "module",
     "dependencies": {
         "@iobroker/types-vis-2": "~2.20.15",

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.vis-2-widgets-thermostat",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Round thermostat widget with popup and trend chart for ioBroker vis-2",
   "author": "maximilianlais",
   "license": "MIT",

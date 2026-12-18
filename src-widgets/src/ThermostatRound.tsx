@@ -33,6 +33,10 @@ type RxData = {
     popupWidth: number;
     popupHeight: number;
     popupTextColor: string;
+    minusPositionX?: number;
+    minusPositionY?: number;
+    plusPositionX?: number;
+    plusPositionY?: number;
     trendWidth: number;
     trendHeight: number;
     trendFontSize: number;
@@ -50,6 +54,13 @@ interface ThermostatState extends VisRxWidgetState {
 
 const isSet = (oid?: string): boolean => !!oid && oid !== 'nothing_selected';
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
+const positionPercent = (value?: number): number | undefined => {
+    if (value == null || String(value).trim() === '') {
+        return undefined;
+    }
+    const number = Number(value);
+    return Number.isFinite(number) ? clamp(number, 0, 100) : undefined;
+};
 
 // Gauge geometry: half circle from the left (180°) over the top to the right (0°)
 const GAUGE = { w: 300, h: 190, cx: 150, cy: 160, r: 120 };
@@ -143,6 +154,10 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         { name: 'popupWidth', label: 'Popup width (px)', type: 'number', min: 200, default: 420 },
                         { name: 'popupHeight', label: 'Popup height (px)', type: 'number', min: 200, default: 380 },
                         { name: 'popupTextColor', label: 'popup_text_color', type: 'color' },
+                        { name: 'minusPositionX', label: 'minus_position_x', type: 'number', min: 0, max: 100 },
+                        { name: 'minusPositionY', label: 'minus_position_y', type: 'number', min: 0, max: 100 },
+                        { name: 'plusPositionX', label: 'plus_position_x', type: 'number', min: 0, max: 100 },
+                        { name: 'plusPositionY', label: 'plus_position_y', type: 'number', min: 0, max: 100 },
                         { name: 'longPressMs', label: 'Long press duration (ms)', type: 'number', min: 200, default: 600 },
                     ],
                 },
@@ -242,6 +257,18 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
     };
 
     private renderAdjustButton(direction: -1 | 1, iconSize: number): React.JSX.Element {
+        const { rxData } = this.state;
+        const x = positionPercent(direction < 0 ? rxData.minusPositionX : rxData.plusPositionX);
+        const y = positionPercent(direction < 0 ? rxData.minusPositionY : rxData.plusPositionY) ?? 50;
+        const iconStyle = {
+            position: 'absolute' as const,
+            ...(x === undefined
+                ? { [direction < 0 ? 'left' : 'right']: iconSize / 2 }
+                : { left: `clamp(17.5px, ${x}%, calc(100% - 17.5px))` }),
+            top: `clamp(17.5px, ${y}%, calc(100% - 17.5px))`,
+            transform: x === undefined && direction > 0 ? 'translate(50%, -50%)' : 'translate(-50%, -50%)',
+            pointerEvents: 'none' as const,
+        };
         return (
             <IconButton
                 aria-label={direction < 0 ? 'decrease' : 'increase'}
@@ -280,11 +307,9 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     borderRadius: 0,
                     color: 'inherit',
                     touchAction: 'none',
-                    justifyContent: direction < 0 ? 'flex-start' : 'flex-end',
-                    [direction < 0 ? 'paddingLeft' : 'paddingRight']: Math.max(0, (iconSize - 35) / 2),
                 }}
             >
-                {direction < 0 ? <IconMinus fontSize="large" /> : <IconPlus fontSize="large" />}
+                {direction < 0 ? <IconMinus fontSize="large" sx={iconStyle} /> : <IconPlus fontSize="large" sx={iconStyle} />}
             </IconButton>
         );
     }

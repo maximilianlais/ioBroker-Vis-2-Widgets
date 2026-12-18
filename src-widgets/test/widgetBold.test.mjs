@@ -107,3 +107,29 @@ test('popup controls adjust by tapping but not by dragging', () => {
     assert.equal(defaultLabels[2].props.fill, '#445566');
     assert.equal(defaultLabels[3].props.fill, '#112233');
 });
+
+test('plus and minus positions can be configured independently without moving their touch areas', () => {
+    const widget = new ThermostatRound({
+        id: 'test',
+        rxData: { thermostatTitle: 'Room' },
+    });
+    const controls = () => widget.renderControl(21, 22).props.children[1].props.children.slice(1);
+    let [minus, plus] = controls();
+    assert.equal(minus.props.children.props.sx.left, 35);
+    assert.equal(plus.props.children.props.sx.right, 35);
+    assert.equal(minus.props.children.props.sx.top, 'clamp(17.5px, 50%, calc(100% - 17.5px))');
+
+    Object.assign(widget.state.rxData, {
+        minusPositionX: 0,
+        minusPositionY: 25,
+        plusPositionX: 100,
+        plusPositionY: 75,
+    });
+    [minus, plus] = controls();
+    assert.equal(minus.props.children.props.sx.left, 'clamp(17.5px, 0%, calc(100% - 17.5px))');
+    assert.equal(minus.props.children.props.sx.top, 'clamp(17.5px, 25%, calc(100% - 17.5px))');
+    assert.equal(plus.props.children.props.sx.left, 'clamp(17.5px, 100%, calc(100% - 17.5px))');
+    assert.equal(plus.props.children.props.sx.top, 'clamp(17.5px, 75%, calc(100% - 17.5px))');
+    assert.equal(minus.props.sx.width, '33.333333%');
+    assert.equal(plus.props.sx.width, '33.333333%');
+});
