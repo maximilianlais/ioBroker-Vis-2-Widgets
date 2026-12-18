@@ -11,6 +11,8 @@ type Props = {
     hours: number;
     actual: string;
     color: string;
+    fontSize?: number;
+    textColor?: string;
     unit: string;
     t: (key: string) => string;
 };
@@ -130,8 +132,8 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
     });
 
     return (
-        <Box sx={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-            <Typography variant="body2">{props.t('temperature_actual')}: {props.actual}</Typography>
+        <Box sx={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 0.5, fontSize: props.fontSize, color: props.textColor }}>
+            <Typography variant="body2" sx={{ fontSize: 'inherit', color: 'inherit' }}>{props.t('temperature_actual')}: {props.actual}</Typography>
             <Box sx={{ overflowX: 'auto', flexShrink: 0 }}>
                 <ButtonGroup size="small">
                     {periods.map(hours => (
@@ -144,7 +146,7 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
             {loading ? <LinearProgress /> : null}
             {error ? <Typography role="alert" color="error" variant="body2">{error}</Typography> : null}
             {!loading && !error && !points.length ? (
-                <Typography variant="body2">{props.t('no_trend_data')}</Typography>
+                <Typography variant="body2" sx={{ fontSize: 'inherit', color: 'inherit' }}>{props.t('no_trend_data')}</Typography>
             ) : null}
             <svg
                 ref={svg}
@@ -172,13 +174,13 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
                     const value = min + fraction * (max - min);
                     return <g key={fraction}>
                         <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} stroke="currentColor" opacity="0.18" />
-                        <text x={left - 5} y={y(value) + 4} textAnchor="end" fill="currentColor" fontSize="12">
+                        <text x={left - 5} y={y(value) + 4} textAnchor="end" fill="currentColor" fontSize={props.fontSize || 12}>
                             {value.toFixed(1)}
                         </text>
                     </g>;
                 })}
-                <text x={left} y={height - 8} fill="currentColor" fontSize="12">{timeLabel(range.start)}</text>
-                <text x={width - right} y={height - 8} textAnchor="end" fill="currentColor" fontSize="12">{timeLabel(range.end)}</text>
+                <text x={left} y={height - 8} fill="currentColor" fontSize={props.fontSize || 12}>{timeLabel(range.start)}</text>
+                <text x={width - right} y={height - 8} textAnchor="end" fill="currentColor" fontSize={props.fontSize || 12}>{timeLabel(range.end)}</text>
                 <path d={path} fill="none" stroke={props.color} strokeWidth="2.5" />
                 {visiblePoints.length === 1 ? <circle cx={x(visiblePoints[0].ts)} cy={y(visiblePoints[0].val)} r="3" fill={props.color} /> : null}
                 {selected ? <g>
@@ -187,7 +189,7 @@ export default function TemperatureTrend(props: Props): React.JSX.Element {
                     <title>{`${timeLabel(selected.ts)}: ${selected.val} ${props.unit}`}</title>
                 </g> : null}
             </svg>
-            {selected ? <Typography variant="caption">{timeLabel(selected.ts)}: {selected.val} {props.unit}</Typography> : null}
+            {selected ? <Typography variant="caption" sx={{ fontSize: 'inherit', color: 'inherit' }}>{timeLabel(selected.ts)}: {selected.val} {props.unit}</Typography> : null}
         </Box>
     );
 }

@@ -29,6 +29,11 @@ type RxData = {
     titlePosition: 'top' | 'bottom';
     popupWidth: number;
     popupHeight: number;
+    popupTextColor: string;
+    trendWidth: number;
+    trendHeight: number;
+    trendFontSize: number;
+    trendTextColor: string;
     longPressMs: number;
     trendHours: number;
     historyInstance: string;
@@ -131,6 +136,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     fields: [
                         { name: 'popupWidth', label: 'Popup width (px)', type: 'number', min: 200, default: 420 },
                         { name: 'popupHeight', label: 'Popup height (px)', type: 'number', min: 200, default: 380 },
+                        { name: 'popupTextColor', label: 'Popup text color', type: 'color' },
                         { name: 'longPressMs', label: 'Long press duration (ms)', type: 'number', min: 200, default: 600 },
                     ],
                 },
@@ -138,6 +144,10 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                     name: 'trend',
                     label: 'Trend',
                     fields: [
+                        { name: 'trendWidth', label: 'Trend popup width (px)', type: 'number', min: 200, default: 600 },
+                        { name: 'trendHeight', label: 'Trend popup height (px)', type: 'number', min: 200, default: 450 },
+                        { name: 'trendFontSize', label: 'Trend popup font size (px)', type: 'number', min: 8, default: 14 },
+                        { name: 'trendTextColor', label: 'Trend popup text color', type: 'color' },
                         { name: 'trendHours', label: 'Trend interval (hours)', type: 'number', min: 1, default: 12, hidden: hasActual },
                         { name: 'historyInstance', label: 'sql_instance', type: 'text', noButton: true, hidden: hasActual },
                     ],
@@ -259,6 +269,7 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         style: {
                             width: Number(rxData.popupWidth) || 420,
                             height: Number(rxData.popupHeight) || 380,
+                            color: rxData.popupTextColor || undefined,
                             maxWidth: '95vw',
                             maxHeight: '95vh',
                             margin: 8,
@@ -345,8 +356,10 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                 slotProps={{
                     paper: {
                         style: {
-                            width: Number(rxData.popupWidth) || 420,
-                            height: Number(rxData.popupHeight) || 380,
+                            width: Number(rxData.trendWidth) || 600,
+                            height: Number(rxData.trendHeight) || 450,
+                            color: rxData.trendTextColor || undefined,
+                            fontSize: Number(rxData.trendFontSize) || 14,
                             maxWidth: '95vw',
                             maxHeight: '95vh',
                             margin: 8,
@@ -371,6 +384,8 @@ export default class ThermostatRound extends (window.visRxWidget as typeof VisRx
                         hours={hours}
                         actual={this.fmt(actual)}
                         color={rxData['color-actual'] || '#4d86ff'}
+                        fontSize={Number(rxData.trendFontSize) || 14}
+                        textColor={rxData.trendTextColor || undefined}
                         unit={rxData.unit || '°C'}
                         t={ThermostatRound.translate}
                     />

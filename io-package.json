@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "vis-2-widgets-thermostat",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "news": {
+      "0.1.2": {
+        "en": "Configurable trend popup size, font size and text colors",
+        "de": "Verlaufspopup: Größe, Schriftgröße und Schriftfarben einstellbar"
+      },
       "0.1.1": {
         "en": "Add configurable title and interactive SQL temperature trend",
         "de": "Einstellbarer Titel und interaktiver SQL-Temperaturverlauf"
