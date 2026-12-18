@@ -1,15 +1,32 @@
 export const periods = [
-    ['1h', 60 * 60 * 1000],
-    ['6h', 6 * 60 * 60 * 1000],
-    ['24h', 24 * 60 * 60 * 1000],
-    ['7d', 7 * 24 * 60 * 60 * 1000],
-    ['30d', 30 * 24 * 60 * 60 * 1000],
-    ['1y', 365 * 24 * 60 * 60 * 1000],
+    ['1h', 1],
+    ['6h', 6],
+    ['12h', 12],
+    ['24h', 24],
+    ['3d', 72],
+    ['7d', 168],
+    ['30d', 720],
 ];
 
 export function historyOptions(instance, period, end = Date.now()) {
-    const duration = periods.find(([key]) => key === period)?.[1] ?? periods[2][1];
-    return { instance, start: end - duration, end, aggregate: 'minmax', count: 500, from: false, ack: false, q: false, addId: false };
+    const hours = periods.find(([key]) => key === period)?.[1] ?? 24;
+    const duration = hours * 60 * 60 * 1000;
+    return historyOptionsForRange(instance, end - duration, end);
+}
+
+export function historyOptionsForRange(instance, start, end) {
+    const duration = end - start;
+    return {
+        instance,
+        start,
+        end,
+        aggregate: duration > 60 * 60 * 1000 ? 'minmax' : 'none',
+        count: 2000,
+        from: false,
+        ack: false,
+        q: false,
+        addId: false,
+    };
 }
 
 export function chartSegments(values, start, end) {

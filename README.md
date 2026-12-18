@@ -10,7 +10,7 @@ Im vis-2-Editor das Widget **Messwert** hinzufügen. Datenpunkt und SQL-Instanz 
 
 Titel, Schriftgröße, Schriftart, Farbe und Schriftstil lassen sich getrennt für Titel und Wert einstellen. Die Wertposition wird relativ zur Widgetgröße in Prozent angegeben. Optional können Einheit und Nachkommastellen festgelegt werden. Die allgemeinen vis-2-Stile steuern den Hintergrund und Rahmen des Widgets.
 
-Breite und Höhe des Popups sind im Editor einstellbar. Im Popup stehen 1 Stunde, 6 Stunden, 24 Stunden, 7 Tage, 30 Tage und 1 Jahr zur Auswahl. Fehlende Daten und Ladefehler werden im Popup angezeigt.
+Breite und Höhe des Popups sind im Editor einstellbar. Das Verlaufspopup folgt dem aktiven vis-2-Theme und bietet Zeitspannen von 1, 6, 12 und 24 Stunden sowie 3, 7 und 30 Tagen. Mit dem Mausrad lässt sich der Zeitraum zoomen; durch Ziehen im Diagramm kann der sichtbare Zeitraum verschoben werden. Beim Bewegen über das Diagramm wird der nächste Messpunkt mit Zeit und Wert hervorgehoben. Fehlende Daten und Ladefehler werden im Popup angezeigt.
 
 ## Entwicklung
 

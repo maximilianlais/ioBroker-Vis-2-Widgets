@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "vis-2-widgets-messwert",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "titleLang": {
       "en": "Measurement widget",
       "de": "Messwert-Widget"
