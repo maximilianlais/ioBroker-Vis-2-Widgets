@@ -1,22 +1,22 @@
 # ioBroker.vis-2-widgets-thermostat
 
-Round thermostat widget for ioBroker **vis-2**.
+Rundes Thermostat-Widget für ioBroker **vis-2**.
 
-- **Widget**: shows actual temperature above target temperature. Select the corresponding ioBroker states, unit and decimal places. Font sizes and colors are configurable; bold can be enabled separately for the title, actual temperature and target temperature.
-- **Title**: optional, with configurable font size, horizontal alignment and placement above or below the temperatures. It also appears in both popups.
-- **Tap**: popup with a half-circle gauge (cold = min, hot = max). Tap the left or right third to decrease or increase the temperature; the gauge is display-only. Minimum, maximum, step size, gauge colors, popup width/height and popup text color are configurable. If no popup text color is set, the temperature values use the widget's colors.
-- **Long press** (duration configurable): opens an interactive trend of the actual temperature, with selectable periods, drag-to-pan, mouse-wheel zoom and values under the pointer. Popup width, height, font size and text color are configurable separately from the temperature popup. The chart is an independent implementation, not the VIS-2 standard component.
+- **Widget**: Zeigt die Isttemperatur über der Solltemperatur an. Die zugehörigen ioBroker-Datenpunkte, Einheit und Nachkommastellen sind auswählbar. Schriftgrößen und Farben sind einstellbar; Fettschrift lässt sich für Titel, Ist- und Solltemperatur getrennt aktivieren.
+- **Titel**: Optional, mit einstellbarer Schriftgröße, horizontaler Ausrichtung und Position ober- oder unterhalb der Temperaturen. Der Titel erscheint auch in beiden Popups.
+- **Antippen**: Öffnet ein Popup mit halbkreisförmiger Anzeige (kalt = Minimum, heiß = Maximum). Das linke bzw. rechte Drittel senkt bzw. erhöht die Temperatur; der Halbkreis dient nur zur Anzeige. Minimum, Maximum, Schrittweite, Farben des Halbkreises, Popup-Breite und -Höhe sowie Schriftfarbe sind einstellbar. Ohne eigene Popup-Schriftfarbe verwenden die Temperaturwerte die Farben des Widgets.
+- **Langes Drücken** (Dauer einstellbar): Öffnet einen interaktiven Verlauf der Isttemperatur mit wählbaren Zeiträumen, Verschieben durch Ziehen, Zoom per Mausrad und Werten unter dem Mauszeiger. Breite, Höhe, Schriftgröße und Schriftfarbe des Verlaufspopups sind unabhängig vom Temperatur-Popup einstellbar. Das Diagramm ist eine eigenständige Umsetzung und nicht die VIS-2-Standardkomponente.
 
-The trend reads the actual-temperature state from the SQL adapter. Enable SQL logging for that state in ioBroker. The widget automatically selects an enabled `sql.N` instance (preferring the system default if it is SQL), or you can enter one explicitly in **Trend → SQL instance**. No live-buffer or other history-adapter fallback is used. SQL errors and missing configuration are shown in the popup.
+Der Verlauf liest den Datenpunkt der Isttemperatur aus dem SQL-Adapter. Aktiviere dafür die SQL-Protokollierung für diesen Datenpunkt in ioBroker. Das Widget wählt automatisch eine aktivierte `sql.N`-Instanz aus und bevorzugt die Standard-Verlaufsinstanz des Systems, falls diese eine SQL-Instanz ist. Alternativ kann eine Instanz unter **Trend → SQL-Instanz** eingetragen werden. Es gibt keinen Rückgriff auf einen Live-Puffer oder andere Verlaufsadapter. SQL-Fehler und fehlende Konfiguration werden im Popup angezeigt.
 
-## Build
+## Erstellen
 
 ```
-npm run npm     # install dependencies
-npm run build   # creates widgets/vis-2-widgets-thermostat
+npm run npm     # Abhängigkeiten installieren
+npm run build   # erstellt widgets/vis-2-widgets-thermostat
 ```
 
-Install the package as an ioBroker adapter (`vis-2` >= 2.20), then add the widget "Thermostat (round)" from the "Thermostat" widget set. When installing from GitHub, specify the adapter name because the repository name differs:
+Das Paket als ioBroker-Adapter installieren (`vis-2` ab Version 2.20) und anschließend das Widget „Thermostat (rund)“ aus dem Widget-Set „Thermostat“ hinzufügen. Bei der Installation von GitHub muss der Adaptername angegeben werden, da der Repository-Name abweicht:
 
 ```
 iobroker url 'https://github.com/maximilianlais/ioBroker_Thermostat_Widget' vis-2-widgets-thermostat
