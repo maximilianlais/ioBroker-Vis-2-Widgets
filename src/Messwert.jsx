@@ -149,7 +149,7 @@ export default class Messwert extends window.visRxWidget {
         const t = this.translate;
 
         return <>
-            <div role={this.props.editMode ? undefined : 'button'} tabIndex={this.props.editMode ? undefined : 0}
+            <div className="vis-widget-body" role={this.props.editMode ? undefined : 'button'} tabIndex={this.props.editMode ? undefined : 0}
                 onClick={this.props.editMode ? undefined : () => this.setState({ historyOpen: true })}
                 onKeyDown={this.props.editMode ? undefined : event => {
                     if (event.key === 'Enter' || event.key === ' ') {
