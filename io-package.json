@@ -1,0 +1,37 @@
+{
+  "common": {
+    "name": "vis-2-widgets-messwert",
+    "version": "0.1.0",
+    "titleLang": {
+      "en": "Measurement widget",
+      "de": "Messwert-Widget"
+    },
+    "desc": {
+      "en": "Measurement widget with SQL history for vis-2",
+      "de": "Messwert-Widget mit SQL-Verlauf für vis-2"
+    },
+    "authors": ["maximilianlais"],
+    "license": "MIT",
+    "platform": "Javascript/Node.js",
+    "enabled": true,
+    "mode": "once",
+    "onlyWWW": true,
+    "adminUI": { "config": "none" },
+    "type": "visualization-widgets",
+    "connectionType": "local",
+    "dataSource": "poll",
+    "visWidgets": {
+      "vis2Messwert": {
+        "i18n": "component",
+        "name": "vis2Messwert",
+        "url": "vis-2-widgets-messwert/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["Messwert"]
+      }
+    },
+    "restartAdapters": ["vis-2"]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}
