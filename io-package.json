@@ -1,0 +1,53 @@
+{
+  "common": {
+    "name": "lichtschalter",
+    "version": "0.1.0",
+    "title": "Lichtschalter für VIS 2",
+    "titleLang": {
+      "en": "Light switch for VIS 2",
+      "de": "Lichtschalter für VIS 2"
+    },
+    "desc": {
+      "en": "Relative light switch widget for ioBroker VIS 2",
+      "de": "Relatives Lichtschalter-Widget für ioBroker VIS 2"
+    },
+    "authors": [
+      "maximilianlais"
+    ],
+    "keywords": [
+      "iobroker",
+      "vis-2",
+      "widget",
+      "switch"
+    ],
+    "license": "MIT",
+    "platform": "Javascript/Node.js",
+    "icon": "lichtschalter.svg",
+    "enabled": true,
+    "mode": "once",
+    "adminUI": {
+      "config": "none"
+    },
+    "onlyWWW": true,
+    "type": "visualization-widgets",
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "visWidgets": {
+      "vis2Lichtschalter": {
+        "i18n": "component",
+        "name": "vis2Lichtschalter",
+        "url": "lichtschalter/customWidgets.js",
+        "bundlerType": "module",
+        "components": [
+          "RelativeSwitch"
+        ]
+      }
+    },
+    "restartAdapters": [
+      "vis-2"
+    ]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}

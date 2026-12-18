@@ -1,0 +1,21 @@
+{
+  "Lichtschalter": "Light switch",
+  "Relativer Lichtschalter": "Relative light switch",
+  "Bezeichnung": "Label",
+  "Text bei Ein": "Text when on",
+  "Text bei Aus": "Text when off",
+  "Farbe bei Ein": "On color",
+  "Farbe bei Aus": "Off color",
+  "Nur anzeigen": "Read only",
+  "Schaltzustand": "Switch state",
+  "Schaltfläche – X-Position (%)": "Button – X position (%)",
+  "Schaltfläche – Y-Position (%)": "Button – Y position (%)",
+  "Schaltfläche – Breite (%)": "Button – width (%)",
+  "Schaltfläche – Höhe (%)": "Button – height (%)",
+  "Bezeichnung – X-Position (%)": "Label – X position (%)",
+  "Bezeichnung – Y-Position (%)": "Label – Y position (%)",
+  "Bezeichnung – Schriftgröße (px)": "Label – font size (px)",
+  "Zustand – X-Position (%)": "State – X position (%)",
+  "Zustand – Y-Position (%)": "State – Y position (%)",
+  "Zustand – Schriftgröße (px)": "State – font size (px)"
+}
