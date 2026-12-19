@@ -9,11 +9,13 @@ Ein gemeinsamer ioBroker-Adapter für mehrere VIS-2-Widgets:
 
 ## Installation
 
-Installiere den Adapter über GitHub:
+Installiere den Adapter über GitHub und gib den Adapternamen ausdrücklich an:
 
-```text
-https://github.com/maximilianlais/ioBroker-Vis-2-Widgets
+```sh
+iobroker url https://github.com/maximilianlais/ioBroker-Vis-2-Widgets vis-2-widgets
 ```
+
+Der Name ist erforderlich, weil der GitHub-Repositoryname vom npm-Paketnamen abweicht. In einer Multihost-Installation kann zusätzlich `--host raspberrypi` angegeben werden.
 
 Nach der Installation VIS 2 neu laden. Die Widget-Sets stehen anschließend im VIS-2-Editor zur Verfügung.
 
