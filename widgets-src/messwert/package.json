@@ -1,0 +1,33 @@
+{
+  "name": "iobroker.vis-2-widgets-messwert",
+  "version": "0.1.5",
+  "description": "Messwert widget with SQL history for ioBroker vis-2",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maximilianlais/ioBroker.vis-2-widgets-messwert"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "widgets/",
+    "io-package.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "prepare": "npm run build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@iobroker/types-vis-2": "2.20.19",
+    "@module-federation/vite": "1.26.1",
+    "vite": "8.4.4"
+  }
+}
