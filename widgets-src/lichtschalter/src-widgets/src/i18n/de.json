@@ -1,0 +1,21 @@
+{
+  "Lichtschalter": "Lichtschalter",
+  "Relativer Lichtschalter": "Relativer Lichtschalter",
+  "Bezeichnung": "Bezeichnung",
+  "Text bei Ein": "Text bei Ein",
+  "Text bei Aus": "Text bei Aus",
+  "Farbe bei Ein": "Farbe bei Ein",
+  "Farbe bei Aus": "Farbe bei Aus",
+  "Nur anzeigen": "Nur anzeigen",
+  "Schaltzustand": "Schaltzustand",
+  "Schaltfläche – X-Position (%)": "Schaltfläche – X-Position (%)",
+  "Schaltfläche – Y-Position (%)": "Schaltfläche – Y-Position (%)",
+  "Schaltfläche – Breite (%)": "Schaltfläche – Breite (%)",
+  "Schaltfläche – Höhe (%)": "Schaltfläche – Höhe (%)",
+  "Bezeichnung – X-Position (%)": "Bezeichnung – X-Position (%)",
+  "Bezeichnung – Y-Position (%)": "Bezeichnung – Y-Position (%)",
+  "Bezeichnung – Schriftgröße (px)": "Bezeichnung – Schriftgröße (px)",
+  "Zustand – X-Position (%)": "Zustand – X-Position (%)",
+  "Zustand – Y-Position (%)": "Zustand – Y-Position (%)",
+  "Zustand – Schriftgröße (px)": "Zustand – Schriftgröße (px)"
+}

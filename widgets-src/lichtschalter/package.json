@@ -1,0 +1,45 @@
+{
+  "name": "iobroker.lichtschalter",
+  "type": "module",
+  "version": "0.1.1",
+  "description": "Relative Lichtschalter-Widgets für ioBroker VIS 2",
+  "author": "maximilianlais",
+  "license": "MIT",
+  "homepage": "https://github.com/maximilianlais/iobroker-lichtschalter",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maximilianlais/iobroker-lichtschalter.git"
+  },
+  "main": "widgets/lichtschalter/customWidgets.js",
+  "files": [
+    "admin/",
+    "widgets/",
+    "io-package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "npm run check && vite build --config src-widgets/vite.config.ts",
+    "check": "tsc --noEmit -p src-widgets/tsconfig.json && tsc --noEmit -p src-widgets/tsconfig.node.json",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@iobroker/types-vis-2": "~2.20.1",
+    "@module-federation/vite": "^1.23.5",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "8.3.7",
+    "vite-plugin-commonjs": "^0.10.4"
+  },
+  "devDependencies": {
+    "@iobroker/types": "^8.0.2",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "~7.0.2"
+  }
+}
