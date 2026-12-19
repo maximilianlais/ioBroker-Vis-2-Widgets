@@ -1,0 +1,29 @@
+{
+  "name": "iobroker.vis-2-widgets-shutter",
+  "version": "1.0.0",
+  "description": "Shutter controls for ioBroker VIS 2",
+  "type": "module",
+  "main": "widgets/vis-2-widgets-shutter/customWidgets.js",
+  "files": ["widgets/", "io-package.json", "README.md"],
+  "scripts": {
+    "build": "vite build",
+    "prepare": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maximilianlais/Iobroker-widget.git"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "@iobroker/types-vis-2": "^2.20.19",
+    "@module-federation/vite": "^1.26.1",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

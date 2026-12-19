@@ -1,0 +1,33 @@
+{
+  "common": {
+    "name": "vis-2-widgets-shutter",
+    "version": "1.0.0",
+    "title": "VIS 2 shutter control",
+    "desc": {
+      "en": "Up and down buttons for a shutter",
+      "de": "Auf- und Ab-Tasten für einen Rollladen"
+    },
+    "authors": [],
+    "license": "UNLICENSED",
+    "platform": "Javascript/Node.js",
+    "enabled": true,
+    "mode": "once",
+    "adminUI": { "config": "none" },
+    "onlyWWW": true,
+    "type": "visualization-widgets",
+    "dependencies": [{ "vis-2": ">=2.20.0" }],
+    "visWidgets": {
+      "vis2Shutter": {
+        "i18n": "component",
+        "name": "vis2Shutter",
+        "url": "vis-2-widgets-shutter/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["ShutterWidget"]
+      }
+    },
+    "restartAdapters": ["vis-2"]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}
