@@ -1,0 +1,83 @@
+{
+  "common": {
+    "name": "vis-2-widgets-thermostat",
+    "version": "0.1.9",
+    "news": {
+      "0.1.9": {
+        "en": "Align the history popup with the Messwert widget",
+        "de": "Verlaufspopup an das Messwert-Widget angeglichen"
+      },
+      "0.1.8": {
+        "en": "Configurable positions for the plus and minus symbols",
+        "de": "Positionen der Plus- und Minuszeichen einstellbar"
+      },
+      "0.1.7": {
+        "en": "Disable temperature adjustment by dragging the gauge",
+        "de": "Temperatureinstellung durch Ziehen deaktiviert"
+      },
+      "0.1.6": {
+        "en": "Configurable popup text color and larger adjustment touch areas",
+        "de": "Einstellbare Popup-Schriftfarbe und größere Touchflächen"
+      },
+      "0.1.5": {
+        "en": "Separate bold settings for title, actual and target temperatures",
+        "de": "Fettschrift für Titel, Ist- und Solltemperatur getrennt einstellbar"
+      },
+      "0.1.4": {
+        "en": "Add optional bold text for the widget",
+        "de": "Option für fette Widget-Schrift hinzugefügt"
+      },
+      "0.1.3": {
+        "en": "Remove actual temperature line from trend popup",
+        "de": "Zeile mit Isttemperatur im Verlaufspopup entfernt"
+      },
+      "0.1.2": {
+        "en": "Configurable trend popup size, font size and text colors",
+        "de": "Verlaufspopup: Größe, Schriftgröße und Schriftfarben einstellbar"
+      },
+      "0.1.1": {
+        "en": "Add configurable title and interactive SQL temperature trend",
+        "de": "Einstellbarer Titel und interaktiver SQL-Temperaturverlauf"
+      },
+      "0.1.0": { "en": "Initial release", "de": "Erste Version" }
+    },
+    "titleLang": {
+      "en": "Vis 2 Widgets Thermostat",
+      "de": "Vis 2 Widgets Thermostat"
+    },
+    "desc": {
+      "en": "Round thermostat widget with popup and trend chart for vis-2",
+      "de": "Rundes Thermostat-Widget mit Popup und Trend-Diagramm für vis-2"
+    },
+    "authors": ["maximilianlais"],
+    "keywords": ["vis-2-widgets-thermostat"],
+    "platform": "Javascript/Node.js",
+    "icon": "vis-2-widgets-thermostat.svg",
+    "enabled": true,
+    "readme": "https://github.com/maximilianlais/ioBroker_Thermostat_Widget/blob/main/README.md",
+    "loglevel": "info",
+    "mode": "none",
+    "singleton": true,
+    "adminUI": { "config": "none" },
+    "nogit": true,
+    "onlyWWW": true,
+    "type": "visualization-widgets",
+    "connectionType": "local",
+    "dataSource": "poll",
+    "licenseInformation": { "license": "MIT", "type": "free" },
+    "visWidgets": {
+      "vis2ThermostatWidgets": {
+        "i18n": "component",
+        "name": "vis2ThermostatWidgets",
+        "url": "vis-2-widgets-thermostat/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["ThermostatRound"]
+      }
+    },
+    "dependencies": [{ "vis-2": ">=2.20.0" }],
+    "restartAdapters": ["vis-2"]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}

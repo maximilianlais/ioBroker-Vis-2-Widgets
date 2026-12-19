@@ -1,0 +1,33 @@
+{
+  "name": "iobroker.vis-2-widgets-thermostat",
+  "version": "0.1.9",
+  "description": "Round thermostat widget with popup and trend chart for ioBroker vis-2",
+  "author": "maximilianlais",
+  "license": "MIT",
+  "keywords": [
+    "ioBroker",
+    "vis-2",
+    "widget",
+    "thermostat"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maximilianlais/ioBroker_Thermostat_Widget.git"
+  },
+  "files": [
+    "admin/",
+    "img/",
+    "io-package.json",
+    "LICENSE",
+    "widgets/"
+  ],
+  "scripts": {
+    "build": "node tasks",
+    "tsc": "cd src-widgets && npx tsc",
+    "npm": "npm i && cd src-widgets && npm i",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@iobroker/build-tools": "^3.0.3"
+  }
+}

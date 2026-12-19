@@ -1,0 +1,6 @@
+/node_modules
+/src-widgets/build
+/src-widgets/node_modules
+/src-widgets/.__mf__temp
+*.tgz
+.idea
