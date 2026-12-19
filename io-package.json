@@ -1,0 +1,59 @@
+{
+  "common": {
+    "name": "vis-2-widgets",
+    "version": "1.0.0",
+    "titleLang": {
+      "en": "VIS 2 Widgets",
+      "de": "VIS 2 Widgets"
+    },
+    "desc": {
+      "en": "Collection of VIS 2 widgets",
+      "de": "Sammlung von VIS-2-Widgets"
+    },
+    "authors": ["maximilianlais"],
+    "license": "MIT",
+    "platform": "Javascript/Node.js",
+    "icon": "",
+    "enabled": true,
+    "mode": "none",
+    "singleton": true,
+    "adminUI": { "config": "none" },
+    "onlyWWW": true,
+    "type": "visualization-widgets",
+    "dependencies": [{ "vis-2": ">=2.20.0" }],
+    "visWidgets": {
+      "vis2Shutter": {
+        "i18n": "component",
+        "name": "vis2Shutter",
+        "url": "vis-2-widgets-shutter/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["ShutterWidget"]
+      },
+      "vis2ThermostatWidgets": {
+        "i18n": "component",
+        "name": "vis2ThermostatWidgets",
+        "url": "vis-2-widgets-thermostat/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["ThermostatRound"]
+      },
+      "vis2Messwert": {
+        "i18n": "component",
+        "name": "vis2Messwert",
+        "url": "vis-2-widgets-messwert/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["Messwert"]
+      },
+      "vis2Lichtschalter": {
+        "i18n": "component",
+        "name": "vis2Lichtschalter",
+        "url": "lichtschalter/customWidgets.js",
+        "bundlerType": "module",
+        "components": ["RelativeSwitch"]
+      }
+    },
+    "restartAdapters": ["vis-2"]
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}

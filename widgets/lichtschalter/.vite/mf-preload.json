@@ -1,0 +1,16 @@
+{
+  "hostInit": [
+    "assets/RelativeSwitch-B5VXxuMB.js",
+    "assets/hostInit-BWGQtWyf.js",
+    "assets/translations-DwMkGIyx.js",
+    "customWidgets.js",
+    "assets/_virtual_mf-localSharedImportMap___mfe_internal__vis2Lichtschalter__mf_owner__1-PobSnrTw.js",
+    "assets/_virtual_mf___mfe_internal__vis2Lichtschalter__mf_owner__134758088082217__loadShare__shared-C-xuftuH.js",
+    "assets/helpers-DQTBz9lO.js",
+    "assets/vite-preload-helper-D97eqSzU.js",
+    "assets/dist-DIuNRCOJ.js",
+    "assets/utils-TGvTRFYP.js"
+  ],
+  "remoteEntries": [],
+  "remoteManifests": []
+}
